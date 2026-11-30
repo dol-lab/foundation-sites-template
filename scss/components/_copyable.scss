@@ -8,12 +8,13 @@
       padding-inline: 0.4em;
       vertical-align: baseline;
       opacity: 0;
-      transition: opacity var(--f-transition-short);
+      transition: opacity var(--f-transition-short) 0.8s; // lingers after the pointer left
     }
 
     &:hover > [data-copy],
     & > [data-copy]:is(:focus-visible, [data-copy-state]) {
       opacity: 1;
+      transition-delay: 0s;
     }
 
     &:hover > [data-copy] {
