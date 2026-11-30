@@ -39,12 +39,13 @@ $pagination-radius: global.$global-radius !default;
 $pagination-item-background-hover: var(--f-color-bg-1) !default;
 
 /// Background color of pagination item for the current page.
+/// Inverted, so it stands out from the page and from the `bg-1` hover of the links.
 /// @type Color
-$pagination-item-background-current: var(--f-color-bg-1) !default;
+$pagination-item-background-current: var(--f-color-text-0) !default;
 
 /// Text color of the pagination item for the current page.
 /// @type Color
-$pagination-item-color-current: var(--f-color-text-0) !default;
+$pagination-item-color-current: var(--f-color-bg-1) !default;
 
 /// Text color of a disabled pagination item.
 /// @type Color
