@@ -825,6 +825,14 @@
     });
     document.addEventListener("keydown", (e) => e.key === "Escape" && hide());
     document.addEventListener("scroll", hide, { capture: true, passive: true });
+
+    // `data-tooltip-open` shows the first visible such trigger's tooltip unasked, to point at something new. It waits
+    // for `load`: the popover is placed once, so the layout has to have settled. It then goes away as any tooltip does.
+    const open = () => {
+      const el = [...document.querySelectorAll("[data-tooltip-open]")].find((e) => e.getClientRects().length);
+      if (el && triggerAt(el)) show(el);
+    };
+    document.readyState === "complete" ? ready(open) : window.addEventListener("load", open, { once: true });
   }
 
   /**

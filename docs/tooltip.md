@@ -13,3 +13,9 @@ For more than a line, `data-tooltip-content="<id>"` names a `hidden` element who
 <button class="button hollow" type="button" data-tooltip data-tooltip-content="tip-roles">Roles</button>
 <div hidden id="tip-roles"><p><strong>Authors</strong></p><ul><li>write posts</li><li>upload files</li></ul></div>
 ```
+
+To point at something new (a button a setting just added), `data-tooltip-open` shows the trigger's tooltip unasked once the page has loaded; the first visible one wins. It goes away as any tooltip does: a click, Escape, scrolling or the pointer leaving it. Set it only for the page view that has something to point at, or it opens on every load.
+
+```html
+<button class="button hollow" type="button" data-tooltip data-tooltip-open title="New: export your posts">Export</button>
+```
