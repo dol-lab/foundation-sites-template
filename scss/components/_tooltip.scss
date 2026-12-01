@@ -10,6 +10,29 @@
     cursor: help;
   }
 
+  // `data-tooltip-open` points at something new (js/app.js opens its tooltip and removes the attribute on the
+  // first answer): the focus ring's shape in the color of news, sending out three waves. An outline, so nothing
+  // moves; the waves are a box-shadow, so they replace the trigger's own shadow while they run.
+  [data-tooltip-open] {
+    outline: var(--f-focus-width) solid var(--f-color-activity);
+    outline-offset: var(--f-focus-offset);
+    animation: tooltip-open-wave 1.6s ease-out 0.3s 3;
+  }
+
+  :where([data-tooltip-open]) {
+    border-radius: var(--f-focus-radius);
+  }
+
+  @keyframes tooltip-open-wave {
+    from {
+      box-shadow: 0 0 0 calc(var(--f-focus-offset) + var(--f-focus-width)) color-mix(in oklab, var(--f-color-activity) 50%, transparent);
+    }
+
+    to {
+      box-shadow: 0 0 0 0.75rem transparent;
+    }
+  }
+
   // A word carrying a tooltip is marked as such, the way an abbreviation is.
   :is(.has-tip, [data-tooltip]).text {
     border-bottom: 1px dotted var(--f-color-border-2);

@@ -14,7 +14,7 @@ For more than a line, `data-tooltip-content="<id>"` names a `hidden` element who
 <div hidden id="tip-roles"><p><strong>Authors</strong></p><ul><li>write posts</li><li>upload files</li></ul></div>
 ```
 
-To point at something new (a button a setting just added), `data-tooltip-open` shows the trigger's tooltip unasked once the page has loaded; the first visible one wins. It goes away as any tooltip does: a click, Escape, scrolling or the pointer leaving it. Set it only for the page view that has something to point at, or it opens on every load.
+To point at something new (a button a setting just added), `data-tooltip-open` rings the trigger like the focus ring, in the color of news (`--f-color-activity`), with three waves, and once the page has loaded shows its tooltip unasked, without moving anything. Of several such triggers (copies in a hidden panel), the first one in view and visible gets the tooltip; while none is in view, it opens once the visitor scrolls to one, and scrolling (also an anchor jump or a script's) moves it along. The visitor's first answer ends ring and tooltip for good: a click or tap, a key that does not scroll, or hovering or focusing a ringed trigger. Set it only for the page view that has something to point at, or it greets every load.
 
 ```html
 <button class="button hollow" type="button" data-tooltip data-tooltip-open title="New: export your posts">Export</button>

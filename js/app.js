@@ -778,7 +778,22 @@
     };
 
     /**
-     * Shows el's text above it, or below where there is no room, kept inside the viewport.
+     * Places the open tooltip above its trigger, or below where there is no room, kept inside the viewport.
+     * @return {void}
+     */
+    const place = () => {
+      if (!trigger) return;
+      const r = trigger.getBoundingClientRect();
+      const t = tip.getBoundingClientRect();
+      const gap = 8;
+      const top = r.top - t.height - gap;
+      const maxLeft = document.documentElement.clientWidth - t.width - gap;
+      tip.style.top = (top < gap ? r.bottom + gap : top) + "px";
+      tip.style.left = Math.max(gap, Math.min(maxLeft, r.left + (r.width - t.width) / 2)) + "px";
+    };
+
+    /**
+     * Shows el's text next to it.
      * @param {Element} el A tooltip trigger.
      * @return {void}
      */
@@ -792,13 +807,7 @@
       else tip.textContent = el.dataset.tooltip;
       if (!tip.isConnected) document.body.append(tip);
       tip.showPopover();
-      const r = el.getBoundingClientRect();
-      const t = tip.getBoundingClientRect();
-      const gap = 8;
-      const top = r.top - t.height - gap;
-      const maxLeft = document.documentElement.clientWidth - t.width - gap;
-      tip.style.top = (top < gap ? r.bottom + gap : top) + "px";
-      tip.style.left = Math.max(gap, Math.min(maxLeft, r.left + (r.width - t.width) / 2)) + "px";
+      place();
     };
 
     document.addEventListener("pointerover", (e) => {
@@ -824,15 +833,47 @@
       el ? show(el) : hide();
     });
     document.addEventListener("keydown", (e) => e.key === "Escape" && hide());
-    document.addEventListener("scroll", hide, { capture: true, passive: true });
+    // While something is pointed at, a scroll moves the tooltip along: an anchor jump or a script's scroll is no answer.
+    let pointing = false;
+    document.addEventListener("scroll", () => (pointing ? place() : hide()), { capture: true, passive: true });
 
-    // `data-tooltip-open` shows the first visible such trigger's tooltip unasked, to point at something new. It waits
-    // for `load`: the popover is placed once, so the layout has to have settled. It then goes away as any tooltip does.
-    const open = () => {
-      const el = [...document.querySelectorAll("[data-tooltip-open]")].find((e) => e.getClientRects().length);
-      if (el && triggerAt(el)) show(el);
+    /**
+     * `data-tooltip-open` points at something new: its triggers wear a ring (`_tooltip.scss`), and from `load` on
+     * (when the layout has settled) the first one in view and visible shows its tooltip unasked. A trigger that is
+     * out of view waits for the visitor to scroll to it. The first answer ends both for good: a click or tap, a key
+     * that does not scroll, or hovering or focusing a pointed trigger.
+     * @return {void}
+     */
+    const point = () => {
+      const pointed = [...document.querySelectorAll("[data-tooltip-open]")];
+      if (!pointed.length) return;
+      pointing = true;
+      const inView = new Set();
+      const io = new IntersectionObserver((entries) => {
+        entries.forEach((e) => (e.isIntersecting ? inView.add(e.target) : inView.delete(e.target)));
+        // `checkVisibility()` also skips a `visibility: hidden` copy (in a hidden panel), which still intersects.
+        const el = pointed.find((e) => inView.has(e) && (e.checkVisibility?.({ visibilityProperty: true }) ?? true));
+        el && triggerAt(el) ? show(el) : pointed.includes(trigger) && hide();
+      });
+      pointed.forEach((el) => io.observe(el));
+
+      const listening = new AbortController();
+      const scrollKeys = ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "];
+      /** @param {Event} e An interaction; ends the pointing unless it is none. */
+      const answer = (e) => {
+        if (e.type === "keydown" && scrollKeys.includes(e.key)) return;
+        if (["pointerover", "focusin"].includes(e.type) && !pointed.some((el) => el.contains(e.target))) return;
+        pointing = false;
+        io.disconnect();
+        listening.abort();
+        pointed.forEach((el) => el.removeAttribute("data-tooltip-open"));
+        if (!trigger?.contains(e.target)) hide();
+      };
+      for (const type of ["click", "keydown", "pointerover", "focusin"])
+        document.addEventListener(type, answer, { capture: true, signal: listening.signal });
+      window.addEventListener("resize", place, { passive: true, signal: listening.signal });
     };
-    document.readyState === "complete" ? ready(open) : window.addEventListener("load", open, { once: true });
+    document.readyState === "complete" ? ready(point) : window.addEventListener("load", point, { once: true });
   }
 
   /**
