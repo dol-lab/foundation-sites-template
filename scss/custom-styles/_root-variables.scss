@@ -55,28 +55,35 @@
      - with very light/dark images
      ========================================================================== */
 
-  :root[themed][style*="--f-color-theme"] body {
-    background-image: radial-gradient(var(--f-bg-gradient-color), transparent 50vw);
-    background-size: 100vw 100vw;
-    background-position: center -70vw;
-    background-repeat: no-repeat;
-  }
-
   [themed][style*="--f-color-theme"] {
     // Redeclared so an inline `--f-color-brand-base` applies here too.
     @include custom-functions.brand-colors;
+  }
 
-    --f-color-bg-0: #{surface(0.96, 0.01, 0.19, 0.035)};
-    --f-color-bg-1: #{surface(0.995, 0.01, 0.23, 0.019)};
-    --f-color-bg-2: #{surface(0.97, 0.01, 0.32, 0.017)};
-    --f-color-text-0: light-dark(oklch(from var(--f-color-theme) 0.4 calc(c / 3) h), oklch(from var(--f-color-theme) 0.91 calc(c / 14) h));
-    --f-color-text-1: light-dark(oklch(from var(--f-color-theme) 0.45 calc(c / 6) h), oklch(from var(--f-color-theme) 0.88 calc(c / 9) h));
-    --f-color-text-2: light-dark(oklch(from var(--f-color-theme) 0.5 calc(c / 9) h), oklch(from var(--f-color-theme) 0.69 calc(c / 8) h));
-    --f-bg-gradient-color: light-dark(oklch(from var(--f-color-theme) max(l, 0.83) min(c, 0.12) h), oklch(from var(--f-color-theme) min(l, 0.3) min(c, 0.15) h));
-    --f-color-shadow: light-dark(color-mix(in oklab, oklch(from var(--f-color-theme) 0.3 min(c, 0.12) h), transparent 80%), color-mix(in oklab, oklch(from var(--f-color-theme) 0.06 c h), transparent 45%));
+  // The tint does math on relative color channels. Safari before 18 gives them units (`l` a percentage, `h` an
+  // angle), so the math is invalid there and every tinted token would be dropped (transparent backgrounds):
+  // such browsers keep the untinted palette.
+  @supports (color: oklch(from red max(l, 0.5) calc(c * cos((h - 50) * 1deg)) h)) {
+    :root[themed][style*="--f-color-theme"] body {
+      background-image: radial-gradient(var(--f-bg-gradient-color), transparent 50vw);
+      background-size: 100vw 100vw;
+      background-position: center -70vw;
+      background-repeat: no-repeat;
+    }
 
-    @include custom-functions.drop-shadows;
-    @include custom-functions.glass;
-    @include custom-functions.text-tints;
+    [themed][style*="--f-color-theme"] {
+      --f-color-bg-0: #{surface(0.96, 0.01, 0.19, 0.035)};
+      --f-color-bg-1: #{surface(0.995, 0.01, 0.23, 0.019)};
+      --f-color-bg-2: #{surface(0.97, 0.01, 0.32, 0.017)};
+      --f-color-text-0: light-dark(oklch(from var(--f-color-theme) 0.4 calc(c / 3) h), oklch(from var(--f-color-theme) 0.91 calc(c / 14) h));
+      --f-color-text-1: light-dark(oklch(from var(--f-color-theme) 0.45 calc(c / 6) h), oklch(from var(--f-color-theme) 0.88 calc(c / 9) h));
+      --f-color-text-2: light-dark(oklch(from var(--f-color-theme) 0.5 calc(c / 9) h), oklch(from var(--f-color-theme) 0.69 calc(c / 8) h));
+      --f-bg-gradient-color: light-dark(oklch(from var(--f-color-theme) max(l, 0.83) min(c, 0.12) h), oklch(from var(--f-color-theme) min(l, 0.3) min(c, 0.15) h));
+      --f-color-shadow: light-dark(color-mix(in oklab, oklch(from var(--f-color-theme) 0.3 min(c, 0.12) h), transparent 80%), color-mix(in oklab, oklch(from var(--f-color-theme) 0.06 c h), transparent 45%));
+
+      @include custom-functions.drop-shadows;
+      @include custom-functions.glass;
+      @include custom-functions.text-tints;
+    }
   }
 }
