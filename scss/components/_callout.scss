@@ -88,12 +88,13 @@ $callout-default-token: primary !default;
     color: inherit;
   }
 
-  a:not(.button) {
-    text-decoration: underline;
+  // Text and links share one color, so what is clickable but has no surface is underlined: links and clear buttons.
+  // Stronger than on a card: on the tint, a faint line fades into the background.
+  a:not(.button),
+  .button.clear {
+    --_underline-strength: 60%;
 
-    &:hover {
-      text-decoration-thickness: 2px;
-    }
+    @include custom-functions.faint-underline;
   }
 
 }
@@ -122,15 +123,41 @@ $callout-default-token: primary !default;
     }
   }
 
+  // The callout's buttons in one row at its end, below the text: where the eye leaves the message.
+  // The gap spaces them, also when they wrap, so they drop their own margins.
+  .callout-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+
+    & > .button {
+      margin: 0;
+    }
+  }
+
   // A button without a color takes the callout's, solid unless it has a fill: the neutral card surface would
   // read as a hole in the tint. `:where()` keeps one class of weight, so a disabled button still wins.
   $colors: custom-functions.palette-selector();
 
-  :where(.callout) > .button:where(:not(#{$colors})) {
+  :where(.callout, .callout-actions) > .button:where(:not(#{$colors})) {
     @include button.button-color;
   }
 
-  :where(.callout) > .button:where(:not(#{$colors}, .solid, .soft, .hollow, .clear)) {
+  :where(.callout, .callout-actions) > .button:where(:not(#{$colors}, .solid, .soft, .hollow, .clear)) {
     @include button.button-fill(solid);
+  }
+
+  // A clear button is a hollow one whose ring shows only on hover: its label in the color, and the same hover.
+  // Its own faint wash and near-grey label would make it the one button here that does not belong to the callout.
+  :where(.callout, .callout-actions) > .button:where(.clear) {
+    --_bg-hover: #{custom-functions.soft-surface(var(--_c))};
+    --_fg: #{custom-functions.hollow-label(var(--_c))};
+
+    &:hover,
+    &:focus-visible {
+      --_border: #{custom-functions.ring(custom-functions.soft-surface(var(--_c)))};
+    }
   }
 }

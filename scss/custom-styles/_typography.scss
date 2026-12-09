@@ -114,14 +114,7 @@
   // running text (an email address beside its copy button) the same underline, fainter.
   :where(.user-generated :is(p, li, blockquote, td, figcaption)) a:not(:where(.button)),
   .link-subtle {
-    text-decoration: underline;
-    text-decoration-thickness: from-font;
-    text-underline-offset: 0.15em;
-    text-decoration-color: color-mix(in srgb, currentcolor var(--_underline-strength, 40%), transparent);
-
-    &:hover {
-      text-decoration-color: currentcolor;
-    }
+    @include custom-functions.faint-underline;
   }
 
   .link-subtle {

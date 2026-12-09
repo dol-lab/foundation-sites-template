@@ -82,6 +82,19 @@
   @return light-dark(oklch(from #{$color} min(l, 0.5) c h), oklch(from #{$color} 0.82 c h));
 }
 
+/// An underline in a faint tone of the text that turns solid on hover, for links whose color alone does not set
+/// them apart (WCAG 1.4.1). `--_underline-strength` (40%) sets the tone.
+@mixin faint-underline {
+  text-decoration: underline;
+  text-decoration-thickness: from-font;
+  text-underline-offset: 0.15em;
+  text-decoration-color: color-mix(in srgb, currentcolor var(--_underline-strength, 40%), transparent);
+
+  &:hover {
+    text-decoration-color: currentcolor;
+  }
+}
+
 /// A label on a soft or clear surface (soft and hollow buttons, a colored chip's other segments): the color's hue at about text-0's lightness, so it is AA on bg-0, bg-1 and its
 /// own tint in both modes. Not mixed into text-0: a warm theme tint cancels a blue to grey. Darker in light mode than
 /// `palette-text()` (0.42, not up to 0.5): the soft hover surface is darker than the page.
