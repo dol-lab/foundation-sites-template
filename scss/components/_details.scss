@@ -47,7 +47,7 @@
         position: absolute;
         font-size: 0.7em;
         right: -1em; // 0.7em of the summary
-        top: 1.46em;
+        top: 1.32em;
         margin-left: auto;
         display: inline-block;
         transition: transform var(--f-transition-medium) ease-out;
@@ -65,7 +65,7 @@
     --_details-rule: transparent;
 
     &:not([open], :has(+ details), details + *) {
-      --_details-rule: var(--f-color-border-0);
+      --_details-rule: var(--f-color-border-1);
     }
 
     > summary:not(:has(> *)) {
