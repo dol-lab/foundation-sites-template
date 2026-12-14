@@ -8,8 +8,9 @@
   .details,
   .user-generated details {
     border-left: 1px solid transparent;
-    padding-inline: var(--f-spacing-2);
+    padding-left: 0;
     transition: border-color var(--f-transition-medium);
+    transition: all 0.5s;
     border-bottom-left-radius: 0;
     margin-bottom: base.$paragraph-margin-bottom;
 
@@ -18,9 +19,9 @@
       margin-bottom: 0;
     }
 
-    &:not(:has(+ details)) {
+    /*     &:not(:has(+ details)) {
       border-left: 1px solid var(--f-color-border-1);
-    }
+    } */
 
     & ~ details {
       border-left: 1px solid transparent;
@@ -44,8 +45,9 @@
         @extend .caret;
 
         position: absolute;
-        right: -1.12em; // 0.7em of the summary (the caret is 0.625em)
-        top: 1.7em;
+        font-size: 0.7em;
+        right: -1em; // 0.7em of the summary
+        top: 1.46em;
         margin-left: auto;
         display: inline-block;
         transition: transform var(--f-transition-medium) ease-out;
@@ -56,7 +58,35 @@
       }
     }
 
+    // A hairline from the label to the caret, drawn only on a closed standalone <details> (in a group,
+    // the borders between them already tie label and caret together). The :has() stays on the <details>
+    // and reaches the summary as a custom property (has-check.js). Plain-text summaries only, since
+    // flex would split inline markup into separate items.
+    --_details-rule: transparent;
+
+    &:not([open], :has(+ details), details + *) {
+      --_details-rule: var(--f-color-border-0);
+    }
+
+    > summary:not(:has(> *)) {
+      display: flex;
+      align-items: baseline;
+
+      &::before {
+        content: "";
+        order: 1;
+        flex: 1 0 1em;
+        margin-right: 0.95em; // plus the caret glyph's side bearing: the summary's 1em gap before the line
+        border-bottom: 1px solid var(--_details-rule);
+        transition: border-color var(--f-transition-medium);
+        transform: translateY(-0.35em);
+      }
+    }
+
     &[open] {
+      padding-left: var(--f-spacing-2);
+      border-left-color: var(--f-color-border-2);
+
       & > summary::after {
         transform: rotate(-180deg);
       }
@@ -66,9 +96,9 @@
       margin-bottom: base.$paragraph-margin-bottom;
     }
 
-    &:hover {
+    /*     &:hover {
       border-left-color: var(--f-color-border-2);
-    }
+    } */
   }
 
   :is(.details, .details-animated, .details-menu, .user-generated details)::details-content {

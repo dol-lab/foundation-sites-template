@@ -4,6 +4,12 @@
 // to some of 375 and 1280, e.g. for items that only show in the large-screen header.
 // A click entry may also be `"x,y"`: a click at that viewport point, e.g. outside a popover.
 module.exports = {
+  // A closed standalone .details draws a hairline from its label to the caret.
+  "details-closed": {
+    click: [".demo-preview details[data-collapse] > summary"],
+    target: ".demo-preview:has(> details[data-collapse])",
+    widths: [1280],
+  },
   "header-spaces": {
     click: ["#app-header li.menu-main-expand.navbar-icon > a"],
     widths: [1280],
